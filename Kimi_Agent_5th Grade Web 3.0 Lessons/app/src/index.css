@@ -1,0 +1,115 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Inter:wght@400;500;600&family=Fredoka+One&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 270 50% 97%;
+    --foreground: 240 33% 14%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 33% 14%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 33% 14%;
+    --primary: 258 65% 42%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 42 100% 50%;
+    --secondary-foreground: 240 33% 14%;
+    --muted: 270 30% 94%;
+    --muted-foreground: 240 10% 45%;
+    --accent: 258 65% 55%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 270 30% 90%;
+    --input: 270 30% 90%;
+    --ring: 258 65% 42%;
+    --radius: 1rem;
+    --success: 158 100% 41%;
+    --danger: 0 72% 51%;
+    --gold: 42 100% 50%;
+    --deep-purple: 258 65% 20%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: 'Inter', sans-serif;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+  }
+}
+
+@layer components {
+  .font-game {
+    font-family: 'Fredoka One', cursive;
+  }
+  
+  .btn-primary {
+    @apply bg-[#5B3FD9] text-white px-6 py-3 rounded-2xl font-bold transition-all duration-200;
+    box-shadow: 0 4px 14px rgba(91, 63, 217, 0.3);
+  }
+  .btn-primary:hover {
+    @apply scale-105;
+    box-shadow: 0 6px 20px rgba(91, 63, 217, 0.4);
+  }
+  
+  .btn-gold {
+    @apply bg-[#FFB800] text-[#1A1A2E] px-6 py-3 rounded-2xl font-bold transition-all duration-200;
+    box-shadow: 0 4px 14px rgba(255, 184, 0, 0.3);
+  }
+  .btn-gold:hover {
+    @apply scale-105;
+    box-shadow: 0 6px 20px rgba(255, 184, 0, 0.4);
+  }
+  
+  .card-glass {
+    @apply bg-white/90 backdrop-blur-sm rounded-2xl border border-white/50;
+    box-shadow: 0 8px 32px rgba(91, 63, 217, 0.1);
+  }
+  
+  .progress-shimmer {
+    background: linear-gradient(90deg, #5B3FD9 0%, #9B7BFF 50%, #5B3FD9 100%);
+    background-size: 200% 100%;
+    animation: shimmer 2s infinite;
+  }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-12px); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(91, 63, 217, 0.3); }
+  50% { box-shadow: 0 0 40px rgba(91, 63, 217, 0.5); }
+}
+
+@keyframes confetti-fall {
+  0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+.animate-shimmer {
+  animation: shimmer 2s infinite;
+}
