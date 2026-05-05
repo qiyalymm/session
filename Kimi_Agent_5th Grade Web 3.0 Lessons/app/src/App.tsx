@@ -620,18 +620,34 @@ function LessonScreen() {
 
 // --- Quiz Screen ---
 function QuizScreen() {
-  const { currentLesson, currentQuizQuestion, answerQuestion, completeQuiz, resetQuiz } = useGameStore();
+  const { 
+    currentLesson, 
+    currentQuizQuestion, 
+    answerQuestion, 
+    completeQuiz, 
+    resetQuiz,
+    setScreen,
+    lastScore
+  } = useGameStore();
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [showFeedback, setShowFeedback] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
+  const [isTransitioning, setIsTransitioning] = useState(false);
 
-  if (!currentLesson) return null;
+  if (!currentLesson) {
+    // Если нет текущего урока, возвращаемся на дашборд
+    useEffect(() => {
+      setScreen('dashboard');
+    }, []);
+    return null;
+  }
 
   const question = currentLesson.quiz[currentQuizQuestion];
   const progress = ((currentQuizQuestion) / currentLesson.quiz.length) * 100;
 
   const handleAnswer = (index: number) => {
-    if (showFeedback) return;
+    if (showFeedback || isTransitioning) return;
+    
     setSelectedAnswer(index);
     const correct = index === question.correctIndex;
     setIsCorrect(correct);
@@ -642,11 +658,33 @@ function QuizScreen() {
       setSelectedAnswer(null);
       setShowFeedback(false);
       
+      // Проверяем, был ли это последний вопрос
       if (currentQuizQuestion + 1 >= currentLesson.quiz.length) {
-        setTimeout(() => completeQuiz(), 100);
+        setIsTransitioning(true);
+        // Даем время на анимацию перед завершением викторины
+        setTimeout(() => {
+          completeQuiz();
+          // Убеждаемся, что переключение на экран результатов происходит
+          setTimeout(() => {
+            setScreen('result');
+            setIsTransitioning(false);
+          }, 100);
+        }, 500);
       }
     }, 1200);
   };
+
+  // Если викторина уже завершена (нет вопросов), показываем загрузку
+  if (!question) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-[#2D1B69] via-[#3D2589] to-[#2D1B69] pt-20 pb-12 px-4 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto mb-4"></div>
+          <p className="text-white">Loading results...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#2D1B69] via-[#3D2589] to-[#2D1B69] pt-20 pb-12 px-4">
@@ -709,10 +747,10 @@ function QuizScreen() {
                   <motion.button
                     key={i}
                     onClick={() => handleAnswer(i)}
-                    disabled={showFeedback}
+                    disabled={showFeedback || isTransitioning}
                     className={`p-4 rounded-xl font-bold text-left transition-all duration-200 ${buttonClass}`}
-                    whileHover={!showFeedback ? { scale: 1.02 } : {}}
-                    whileTap={!showFeedback ? { scale: 0.98 } : {}}
+                    whileHover={!showFeedback && !isTransitioning ? { scale: 1.02 } : {}}
+                    whileTap={!showFeedback && !isTransitioning ? { scale: 0.98 } : {}}
                   >
                     <div className="flex items-center gap-3">
                       <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
@@ -757,17 +795,19 @@ function QuizScreen() {
 
         {/* Quit */}
         <button 
-          onClick={resetQuiz}
+          onClick={() => {
+            resetQuiz();
+            setScreen('dashboard');
+          }}
           className="mt-6 text-sm text-white/50 hover:text-white/80 transition-colors flex items-center gap-1 mx-auto"
         >
           <RotateCcw className="w-4 h-4" />
-          Restart Lesson
+          Exit Quiz
         </button>
       </div>
     </div>
   );
 }
-
 // --- Result Screen ---
 function ResultScreen() {
   const { lastScore, currentLesson, setScreen, student } = useGameStore();
